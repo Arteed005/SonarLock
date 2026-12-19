@@ -1,177 +1,115 @@
-<div align="center">
+# SonarLock
 
-# 📡 SonarLock
+An Arduino ultrasonic radar with target lock, sonar-style audio feedback, an LED proximity bar and a browser-based radar screen.
 
-### An Arduino radar that **scans, locks on and refuses to let go.**
+<img src="docs/scan.png" alt="SonarLock radar screen" width="850">
 
-*Ultrasonic sweep • target lock • submarine-style sonar ping • LED threat bar • live radar screen in your browser*
+<sub>Radar screen in demo mode.</sub>
 
-![Arduino](https://img.shields.io/badge/Arduino-Uno-00979D?logo=arduino&logoColor=white)
-![C++](https://img.shields.io/badge/C%2B%2B-firmware-00599C?logo=cplusplus&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Web%20Serial-F7DF1E?logo=javascript&logoColor=black)
-![No install](https://img.shields.io/badge/install-none-39ff6a)
-![License](https://img.shields.io/badge/license-MIT-blue)
+## Overview
 
-<img src="docs/scan.png" alt="SonarLock radar screen scanning" width="900">
+An HC-SR04 ultrasonic sensor mounted on a servo sweeps a 150° arc. When an object enters the configured range, the sweep stops and the sensor locks onto it. While locked, a buzzer pings faster as the object gets closer and six LEDs show the distance. When the object leaves, the lock is released and scanning continues.
 
-<sub>Radar screen in demo mode: sweeping, with contacts fading out like a real phosphor display.</sub>
+The radar screen runs in the browser (Chrome/Edge) using the Web Serial API, so no extra software is needed. Settings can be changed from the screen while the Arduino is running.
 
-</div>
+<img src="docs/lock.png" alt="SonarLock target locked" width="850">
 
----
+## Features
 
-## 🎯 What it does
+- Sweeping scan between 15° and 165°
+- Target lock: the sensor holds still on a detected object and releases it when it is gone or after a set time
+- Double-ping confirmation and a minimum delay between pings to filter out false echoes
+- Buzzer feedback that gets faster and higher-pitched as the target gets closer
+- LED proximity bar (2 green, 2 yellow, 2 red), with thresholds that scale with the range setting
+- Browser radar screen with a settings panel: range, sweep step, step delay, reaction time, target lock on/off and lock duration
+- On/off control from the browser
+- Settings saved in the browser and sent to the board on connect
+- Demo mode to try the interface without hardware
 
-Point it at a room and SonarLock starts **sweeping a 150° arc**. The moment something enters range:
-
-1. 🔒 **The sweep stops and the head locks onto the target** and holds perfectly still.
-2. 🔊 **The sonar ping speeds up and climbs in pitch** as the target gets closer, like a submarine closing in.
-3. 🚦 **The LED bar fills up** from green to yellow to red.
-4. 🖥️ **The browser screen flashes `HEDEF KİLİTLENDİ`** (TARGET LOCKED) with a pulsing crosshair, angle and distance.
-5. 🔁 **The target leaves and the lock drops.** The sweep picks it back up on the next pass.
-
-<div align="center">
-<img src="docs/lock.png" alt="SonarLock target locked" width="900">
-
-<sub>Target locked at 100°, 22 cm.</sub>
-</div>
-
-> 🎬 *Hardware demo video coming soon:* `docs/demo.gif`
-
----
-
-## ✨ Features
-
-| | |
-|---|---|
-| 📡 **Sweeping radar** | HC-SR04 ultrasonic sensor on an SG90 servo, 15°–165° |
-| 🔒 **Target lock** | Stops on contact, holds still, tolerates missed echoes, auto-releases |
-| 👻 **Ghost-echo filter** | Minimum ping spacing + double-ping confirmation kills phantom contacts |
-| 🔊 **Sonar audio** | Calm ping when clear; faster and higher-pitched as targets close in |
-| 🚦 **LED threat bar** | 2 green → 2 yellow → 2 red, thresholds scale with range |
-| 🖥️ **Browser radar screen** | Pure HTML + JS over the **Web Serial API**. No install, no server, no app |
-| 🎛️ **Live control panel** | Range, sweep step, step delay, reaction time, lock on/off, lock duration. Changes apply to the Arduino **instantly** |
-| 💾 **Remembers your settings** | Saved in the browser, pushed to the board on every connect |
-| ⏻ **Remote on/off** | Arm or disarm from the browser |
-| 🧪 **Demo mode** | Try the interface without any hardware |
-
----
-
-## 🧠 How it thinks
-
-```mermaid
-stateDiagram-v2
-    [*] --> Scanning
-    Scanning --> Scanning: nothing in range, next angle
-    Scanning --> Locked: 2 matching pings in range
-    Locked --> Locked: target still answering, head holds still
-    Locked --> Scanning: 4 misses in a row, target gone
-    Locked --> Cooldown: max lock time reached
-    Cooldown --> Scanning: same area ignored for 3 s
-```
-
----
-
-## 🛠️ Build it
-
-### Parts
+## Hardware
 
 | Part | Qty |
 |---|---|
-| Arduino Uno (clone is fine) | 1 |
+| Arduino Uno (or compatible) | 1 |
 | HC-SR04 ultrasonic sensor | 1 |
-| SG90 micro servo | 1 |
+| SG90 servo | 1 |
 | Buzzer | 1 |
-| LEDs: 2 green, 2 yellow, 2 red | 6 |
+| LEDs (2 green, 2 yellow, 2 red) | 6 |
 | 220 Ω resistors | 6 |
-| Breadboard + jumper wires (incl. female–male for the sensor) | – |
+| Breadboard and jumper wires (female–male for the sensor) | – |
 
-### Wiring
+## Wiring
 
 | Component | Pin | Arduino |
 |---|---|---|
-| **HC-SR04** | VCC / GND | 5V / GND |
+| HC-SR04 | VCC / GND | 5V / GND |
 | | Trig / Echo | D7 / D8 |
-| **Servo** | Brown / Red | GND / 5V |
+| Servo | Brown / Red | GND / 5V |
 | | Orange (signal) | D9 |
-| **Buzzer** | + / − | D10 / GND |
-| **LEDs** (each via 220 Ω to GND) | Green 1 / 2 | D2 / D3 |
+| Buzzer | + / − | D10 / GND |
+| LEDs (each through 220 Ω to GND) | Green 1 / 2 | D2 / D3 |
 | | Yellow 1 / 2 | D4 / D5 |
 | | Red 1 / 2 | D6 / D11 |
 
-> ⚠️ **Read the labels on your HC-SR04.** On some boards the pin order is **Gnd, Echo, Trig, Vcc**. Wire it backwards and you short the Uno's 5V supply. I learned this the hard way (see below).
+Note: check the pin labels on your HC-SR04. On some modules the order is Gnd, Echo, Trig, Vcc.
 
-### Run it
+## Usage
 
-1. Open `sonarlock/sonarlock.ino` in the Arduino IDE and upload. It only needs the built-in `Servo` library.
+1. Open `sonarlock/sonarlock.ino` in the Arduino IDE and upload it (uses the built-in `Servo` library).
 2. Close the Serial Monitor.
-3. Open `web/index.html` in **Chrome or Edge**, then click **Arduino'ya bağlan** and choose the port.
-4. Hold your hand in front of it. 📡
+3. Open `web/index.html` in Chrome or Edge, click **Arduino'ya bağlan** and select the port.
 
----
+## How it works
 
-## 🔌 Serial protocol
+1. **Scan:** the servo moves step by step; a detection only counts if two pings agree.
+2. **Lock:** the first confirmed detection within range stops the sweep.
+3. **Hold:** the sensor stays still while the target keeps responding. A few missed echoes are tolerated.
+4. **Release:** after several consecutive misses the lock is dropped and scanning resumes.
+5. **Cooldown:** if the lock ends because the lock duration ran out, that area is ignored for a few seconds so the radar doesn't stay on a static object.
 
-Arduino → browser, one line per measurement:
+### Serial protocol
+
+Arduino to browser:
 
 ```
-angle,distance        e.g. 87,23   (distance -1 = nothing)
-DURUM,1               system on/off
-KILIT,1,87 / KILIT,0  target locked at 87° / lock released
-AYAR,...              settings echo
+angle,distance        e.g. 87,23 (distance -1 = nothing detected)
+DURUM,0|1             system off/on
+KILIT,1,<angle>       target locked
+KILIT,0               lock released
+AYAR,...              current settings
 ```
 
-Browser → Arduino, newline-terminated:
+Browser to Arduino (newline-terminated):
 
 | Command | Meaning |
 |---|---|
-| `0` / `1` | Disarm / arm |
-| `A<n>` | Sweep step (°) |
+| `0` / `1` | System off / on |
+| `A<n>` | Sweep step (degrees) |
 | `B<n>` | Delay per step (ms) |
-| `M<n>` | Range (cm). LED and sound thresholds scale with it |
+| `M<n>` | Range (cm) |
 | `T<n>` | Reaction hold time (ms) |
 | `K0` / `K1` | Target lock off / on |
 | `S<n>` | Max lock time (ms) |
 
----
+## Problems I ran into
 
-## 🔥 War stories: what broke and how I fixed it
+- **Board lost power on first connection.** The sensor was wired with reversed polarity because I assumed the wrong pin order. Rewiring according to the module's labels fixed it.
+- **False detections.** Pinging too often made late echoes from the previous ping look like new objects. Adding a minimum 50 ms gap between pings and requiring two matching pings solved most of it.
+- **Alarm continued after the object was gone.** The first version kept detections per angle until the sweep came back. It now reacts only to the current reading with a short hold time.
+- **Unstable tracking.** I tried making the sensor search around a moving target, but measurements taken right after servo movement were unreliable. The final version holds still while locked and lets the sweep find the target again.
 
-**1. The board went dark on first power-up.**
-The power LED died the instant I plugged in USB. My sensor's pin order was the *reverse* of what I assumed, so 5V was going straight into its ground pin and the Uno's USB protection cut the power. Reading the silkscreen and rewiring from scratch fixed it, and the sensor survived.
+## Limitations
 
-**2. Ghosts.**
-The radar kept reporting objects in thin air. When pings fire too fast, the previous ping's echo is still bouncing around the room and gets read as a new, close target. Fix: a **hard 50 ms minimum between any two pings** plus **double-ping confirmation**. A contact only counts if two pings agree within a few centimetres.
+The HC-SR04 works best with flat, hard surfaces. People and clothing reflect ultrasound poorly, especially beyond about 1 m, so detecting and tracking people is approximate.
 
-**3. The alarm that wouldn't stop.**
-v1 remembered the closest object at every angle until the beam swept back, which took 8+ seconds. So the alarm kept screaming long after I'd moved away. Switched to reacting to what the beam sees *right now*, with a short configurable hold.
+## Possible improvements
 
-**4. The tracker that went insane.**
-I first tried to make the head actively follow a moving target by searching around it: zig-zag (+3°, −3°, +6°, −6°…), then a smarter one-directional search. Both "found" things that weren't there. Pinging right after the servo moves picks up motor noise, vibration and real furniture. With one cheap sensor, the most reliable design turned out to be the simplest one: **hold still while locked, release when the target is gone, and let the confirmed sweep re-acquire it.**
+- Event log with CSV export
+- RFID card to turn the system on/off
+- Light sensor for automatic activation
+- ESP32 version with notifications
+- Laser distance sensor (e.g. VL53L1X) for more precise tracking
 
----
+## License
 
-## 📏 Honest limitations
-
-The HC-SR04 loves flat, hard surfaces and struggles with people. Clothing absorbs ultrasound, especially beyond ~1 m or at an angle, so tracking a person is approximate. A time-of-flight laser sensor such as the **VL53L1X** would make tracking dramatically sharper.
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Event log with timestamps and CSV export
-- [ ] RFID card to arm/disarm
-- [ ] Light sensor for automatic night watch
-- [ ] ESP32 version with phone notifications
-- [ ] VL53L1X laser sensor for precise tracking
-- [ ] Enclosure / 3D-printed housing
-
----
-
-<div align="center">
-
-**If SonarLock made you go "whoa", drop a ⭐.**
-
-MIT License
-
-</div>
+MIT
