@@ -2,7 +2,7 @@
 
 # 📡 SonarLock
 
-### A $15 Arduino radar that **scans, locks on and refuses to let go.**
+### An Arduino radar that **scans, locks on and refuses to let go.**
 
 *Ultrasonic sweep • target lock • submarine-style sonar ping • LED threat bar • live radar screen in your browser*
 
@@ -74,7 +74,7 @@ stateDiagram-v2
 
 ## 🛠️ Build it
 
-### Parts (≈ $15)
+### Parts
 
 | Part | Qty |
 |---|---|
